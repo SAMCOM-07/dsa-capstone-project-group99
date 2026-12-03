@@ -44,3 +44,17 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **Why a lock variable or a second check does not work:** A second check reads the same stale number, because every request can read before any of them writes; checking twice only makes the gap smaller, not gone. A lock variable lives in one Node process, so a second server process (or a script writing to the same database) never sees it, and a forgotten unlock after an error blocks every later booking.
 - **What was wrong (or "nothing"):** If saving the booking failed after the seat was taken, the seat stayed taken forever; added a `releaseSeats` in a `catch`. I checked that the test fails without the fix by putting the Build 4 lines back: all 4 oversell tests failed, then passed again with the fix. Known gap for Build 8: two cancel requests at the same moment could both pass the status check (refunds must release seats exactly once).
 
+## Build 6
+
+### Prompt 1: Build 6 prompt (docs/build-6.md)
+- **What I asked:** Build the plain HTML/CSS/JS frontend on mock data: `public/index.html`, `public/event.html`, `public/js/ui.js`, `public/js/mockData.js`, `public/js/api.js`, `public/js/pages/home.js`, `public/js/pages/event.js`, and `public/css/styles.css`.
+- **What came back:** A complete static-data frontend with `el()` DOM helpers (`textContent` only), `formatMoney()` (`250000 -> ₦2,500`), sold-out tier badges/disabled controls, quantity bounds (`1..min(10, seatsLeft)`), checkout hold countdown, and mock payment decline/retry handling.
+- **What was wrong (or "nothing"):** Links in `public/js/pages/home.js` and `public/js/pages/event.js` pointed to `/event?id=...` without `.html`, which works on `src/server.js` but fails with `Cannot GET /event` on standard static servers; updated both to `/event.html?id=...`.
+
+## Build 7
+
+### Prompt 1: Build 7 prompt (docs/build-7.md)
+- **What I asked:** Connect `public/` to the real Build 7 API (`src/lib/password.js`, `src/lib/token.js`, `src/services/authService.js`, `src/http/guards.js`) with `public/js/session.js`, a `fetch`-based `public/js/api.js`, `login.html`, `tickets.html`, and `organizer.html`.
+- **What came back:** Added `public/js/session.js`, replaced mock data in `public/js/api.js` with `fetch` + `Authorization: Bearer <token>`, added `login.html`, `tickets.html`, `organizer.html` and their page scripts, and updated `index.html`, `event.html`, `home.js`, `event.js`, and `styles.css`.
+- **What was wrong (or "nothing"):** `home.js` originally expected `event.tiers` (from mock data) instead of `minPriceCents` and `seatsLeft` returned by `GET /api/events`, and `event.js` expected `booking.holdUntil` which `POST /api/bookings` does not return; updated both to match the real API shapes and added a clearer empty-state message in `home.js` when no filters are active.
+

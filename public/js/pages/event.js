@@ -1,5 +1,8 @@
 import * as api from '../api.js';
+import { getUser, renderNav } from '../session.js';
 import { el, clear, formatMoney, formatDate, formatCountdown } from '../ui.js';
+
+renderNav(document.querySelector('#site-nav'));
 
 const page = document.querySelector('#page');
 const eventId = new URLSearchParams(location.search).get('id');
@@ -69,6 +72,13 @@ function tierRow(event, tier) {
       if (error.code === 'SOLD_OUT') {
         // The page was out of date. Reload so it shows the real numbers.
         showEvent(`${error.message}. The page has been refreshed.`);
+      } else if (error.code === 'UNAUTHENTICATED' || !getUser()) {
+        message.replaceChildren(
+          'Please ',
+          el('a', { href: '/login.html', text: 'log in as an attendee' }),
+          ' to book tickets.',
+        );
+        button.disabled = false;
       } else {
         message.textContent = error.message;
         button.disabled = false;
@@ -108,7 +118,9 @@ function showCheckout(event, tier, booking) {
   ]);
 
   // Count down to a fixed time, so a sleeping tab still shows the right number.
-  const holdUntil = new Date(booking.holdUntil).getTime();
+  const holdUntil = booking.holdUntil
+    ? new Date(booking.holdUntil).getTime()
+    : new Date(booking.createdAt).getTime() + 10 * 60 * 1000;
   let expired = false;
   function tick() {
     const seconds = Math.ceil((holdUntil - Date.now()) / 1000);
