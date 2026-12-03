@@ -6,14 +6,14 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 ## Build 2
 
 ### Prompt 1: Build 2 prompt (docs/build-2.md)
-- **What I asked:**
-- **What came back:**
-- **What was wrong (or "nothing"):**
+- **What I asked:** Implement custom stable `mergeSort` in `src/domain/sorting.js`, pure search/filter/sort functions in `src/domain/eventSearch.js`, `publishEvent` and `listEventSummaries` in `src/domain/inventory.js`, and `node:test` coverage for S02, S03, S05, and S06.
+- **What came back:** `src/domain/sorting.js`, `src/domain/eventSearch.js`, `publishEvent`/`listEventSummaries` in `src/domain/inventory.js`, and tests in `test/sorting.test.js` and `test/eventSearch.test.js`.
+- **What was wrong (or "nothing"):** S04 in `docs/build-2.md` still had a placeholder for its three acceptance criteria, and `unpublishEvent` was missing from `src/domain/inventory.js` and `test/inventory.test.js`.
 
-### Prompt 2:
-- **What I asked:**
-- **What came back:**
-- **What was wrong (or "nothing"):**
+### Prompt 2: Complete S04 (publish and unpublish)
+- **What I asked:** Add S04's three Given/When/Then acceptance criteria to `docs/build-2.md`, add `unpublishEvent` to `src/domain/inventory.js`, and add S04 tests to `test/inventory.test.js`.
+- **What came back:** Updated `docs/build-2.md`, `unpublishEvent(store, eventId)` in `src/domain/inventory.js`, and S04 publish/unpublish tests in `test/inventory.test.js` (195/195 tests passing).
+- **What was wrong (or "nothing"):** Nothing — verified `publishEvent` rejects events with no tiers (`INVALID_STATE`), `unpublishEvent` hides published events from `listEventSummaries`, and missing event ids throw `NOT_FOUND`.
 
 ## Build 3
 

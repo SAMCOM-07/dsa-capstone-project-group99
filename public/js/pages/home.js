@@ -22,7 +22,7 @@ function card(event) {
   const prices = event.tiers.map((t) => t.priceCents);
   const left = event.tiers.reduce((sum, t) => sum + t.seatsLeft, 0);
   return el('li', { class: 'card' }, [
-    el('h2', {}, [el('a', { href: `/event?id=${encodeURIComponent(event.id)}`, text: event.title })]),
+    el('h2', {}, [el('a', { href: `./event.html?id=${encodeURIComponent(event.id)}`, text: event.title })]),
     el('p', { class: 'meta', text: `${event.city} · ${event.venue}` }),
     el('p', { class: 'meta', text: formatDate(event.startsAt) }),
     el('p', { class: 'price', text: `From ${formatMoney(Math.min(...prices))}` }),

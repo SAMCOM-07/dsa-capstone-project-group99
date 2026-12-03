@@ -5,6 +5,8 @@ import {
   createEvent,
   addTier,
   publishEvent,
+  unpublishEvent,
+  listEventSummaries,
   bookTickets,
   cancelBooking,
   joinWaitlist,
@@ -48,7 +50,20 @@ describe('inventory', () => {
     it('cannot publish an event with no tiers', () => {
       const empty = createEvent(store, { title: 'Empty', city: 'Abuja', startsAt: '2026-12-06' });
       throwsCode(() => publishEvent(store, empty.id), 'INVALID_STATE');
+      assert.equal(empty.status, 'draft');
       assert.equal(publishEvent(store, event.id).status, 'published');
+    });
+
+    it('publishes to and unpublishes from the public list', () => {
+      assert.deepEqual(listEventSummaries(store), []);
+
+      publishEvent(store, event.id);
+      assert.equal(listEventSummaries(store).length, 1);
+
+      const unpublished = unpublishEvent(store, event.id);
+      assert.equal(unpublished.status, 'draft');
+      assert.deepEqual(listEventSummaries(store), []);
+      throwsCode(() => unpublishEvent(store, 'missing-id'), 'NOT_FOUND');
     });
   });
 

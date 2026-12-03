@@ -118,7 +118,7 @@ function showCheckout(event, tier, booking) {
       timer.textContent = 'Your hold has ended.';
       payButton.disabled = true;
       errorBox.textContent = 'The seats are no longer held. Please start again.';
-      checkout.append(el('p', {}, [el('a', { href: `/event?id=${encodeURIComponent(event.id)}`, text: 'Start again' })]));
+      checkout.append(el('p', {}, [el('a', { href: `./event.html?id=${encodeURIComponent(event.id)}`, text: 'Start again' })]));
       return;
     }
     timer.textContent = `Seats held for ${formatCountdown(seconds)}`;
