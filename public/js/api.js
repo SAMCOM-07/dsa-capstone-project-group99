@@ -97,6 +97,22 @@ export async function pay(reference, paymentToken) {
   });
 }
 
+export async function cancelPreview(reference) {
+  return request(`/api/bookings/${encodeURIComponent(reference)}/refund`);
+}
+
 export async function cancelBooking(reference) {
   return request(`/api/bookings/${encodeURIComponent(reference)}/cancel`, { method: 'POST' });
+}
+
+export async function joinWaitlist({ tierId, quantity = 1 }) {
+  return request('/api/waitlist', { method: 'POST', body: { tierId, quantity } });
+}
+
+export async function listMyWaitlist() {
+  return request('/api/waitlist');
+}
+
+export async function acceptWaitlistOffer(entryId) {
+  return request(`/api/waitlist/${encodeURIComponent(entryId)}/accept`, { method: 'POST' });
 }
