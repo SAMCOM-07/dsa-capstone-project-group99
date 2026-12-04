@@ -1,5 +1,6 @@
 import * as api from '../api.js';
 import { getUser, renderNav } from '../session.js';
+import { createQrSvg } from '../qr.js';
 import { el, clear, formatMoney, formatDate, formatCountdown } from '../ui.js';
 
 renderNav(document.querySelector('#site-nav'));
@@ -76,6 +77,15 @@ function bookingCard(booking) {
 
   if (booking.refundCents !== undefined) {
     items.push(el('p', { class: 'meta', text: `Refunded: ${formatMoney(booking.refundCents)}` }));
+  }
+
+  if (booking.status === 'paid' && booking.qrToken) {
+    items.push(
+      el('div', { class: 'qr-box' }, [
+        createQrSvg(booking.qrToken),
+        el('p', { class: 'meta', text: `Ticket code: ${booking.qrToken}` }),
+      ]),
+    );
   }
 
   const actions = [];

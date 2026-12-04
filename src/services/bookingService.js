@@ -12,14 +12,21 @@ import { newId, referenceCode } from '../domain/ids.js';
 import { calculateRefund } from '../domain/refundPolicy.js';
 import { requireQuantity, requireText, soldOutError } from '../domain/validation.js';
 import { systemClock } from '../lib/clock.js';
+import { signTicketToken } from '../lib/ticketToken.js';
 import { requireActor } from './eventService.js';
 
 export const DEFAULT_HOLD_MS = 10 * 60 * 1000;
 
-function toPublicBooking(booking, holdMs = DEFAULT_HOLD_MS) {
+function toPublicBooking(booking, { holdMs = DEFAULT_HOLD_MS, ticketSecret, now = systemClock } = {}) {
   const { id, userId, chargeId, ...visible } = booking;
   if (visible.status === 'pending' && visible.createdAt && !visible.holdUntil) {
     visible.holdUntil = new Date(new Date(visible.createdAt).getTime() + holdMs).toISOString();
+  }
+  if (visible.status === 'paid' && ticketSecret && !visible.qrToken) {
+    visible.qrToken = signTicketToken(
+      { reference: visible.reference, iat: Math.floor(now().getTime() / 1000) },
+      ticketSecret,
+    );
   }
   return visible;
 }
@@ -28,9 +35,11 @@ export function createBookingService({
   repository,
   paymentGateway,
   seatService,
+  ticketSecret,
   now = systemClock,
   holdMs = DEFAULT_HOLD_MS,
 }) {
+  const present = (booking) => toPublicBooking(booking, { holdMs, ticketSecret, now });
   async function getOwnBooking(actorId, reference) {
     const booking = await repository.findBookingByReference(String(reference).toUpperCase());
     if (!booking) throw new DomainError('NOT_FOUND', 'Booking not found');
@@ -84,7 +93,7 @@ export function createBookingService({
         createdAt: now().toISOString(),
       };
       try {
-        return toPublicBooking(await repository.insertBooking(booking), holdMs);
+        return present(await repository.insertBooking(booking));
       } catch (error) {
         // The seats are ours but the booking was not saved: give them back.
         await repository.releaseSeats(tierId, quantity);
@@ -103,7 +112,7 @@ export function createBookingService({
             repository.findTier(booking.tierId),
           ]);
           return {
-            ...toPublicBooking(booking, holdMs),
+            ...present(booking),
             event: event && { title: event.title, city: event.city, venue: event.venue, startsAt: event.startsAt },
             tierName: tier?.name,
           };
@@ -112,7 +121,7 @@ export function createBookingService({
     },
 
     async getBooking(actorId, reference) {
-      return toPublicBooking(await getOwnBooking(requireActor(actorId), reference), holdMs);
+      return present(await getOwnBooking(requireActor(actorId), reference));
     },
 
     async pay(actorId, reference, input) {
@@ -139,7 +148,7 @@ export function createBookingService({
       }
 
       const paid = { ...booking, status: 'paid', chargeId: charge.chargeId, paidAt: now().toISOString() };
-      return toPublicBooking(await repository.updateBooking(paid), holdMs);
+      return present(await repository.updateBooking(paid));
     },
 
     async cancelPreview(actorId, reference) {
@@ -174,7 +183,7 @@ export function createBookingService({
         } else {
           await repository.releaseSeats(booking.tierId, booking.quantity);
         }
-        return toPublicBooking(updated, holdMs);
+        return present(updated);
       }
 
       assertTransition(booking.status, 'refunded');
@@ -210,7 +219,7 @@ export function createBookingService({
       } else {
         await repository.releaseSeats(booking.tierId, booking.quantity);
       }
-      return toPublicBooking(finalBooking, holdMs);
+      return present(finalBooking);
     },
   };
 }

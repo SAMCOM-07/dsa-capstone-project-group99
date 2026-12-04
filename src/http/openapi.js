@@ -390,6 +390,23 @@ export const openApiDocument = {
         },
       },
     },
+    '/api/checkin': {
+      post: {
+        tags: ['Bookings'],
+        summary: 'Scan and check in a paid ticket (staff only)',
+        operationId: 'checkIn',
+        security: asUser,
+        responses: {
+          200: { description: 'Ticket checked in.' },
+          400: errorResponse('Invalid or forged ticket token.', ['INVALID_TICKET', 'VALIDATION']),
+          401: errors.unauthenticated,
+          403: errors.forbidden,
+          404: errors.notFound,
+          409: errorResponse('Already checked in, wrong event, or booking not paid.', ['ALREADY_CHECKED_IN', 'WRONG_EVENT', 'INVALID_TRANSITION']),
+          429: errorResponse('Too many check-in attempts.', ['RATE_LIMITED']),
+        },
+      },
+    },
   },
   components: {
     securitySchemes: {
