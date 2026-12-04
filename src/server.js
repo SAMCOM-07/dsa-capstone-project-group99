@@ -7,6 +7,10 @@ import { createMockPaymentGateway } from './lib/mockPaymentGateway.js';
 import { createSqliteRepository } from './repositories/sqlite.js';
 import { createBookingService } from './services/bookingService.js';
 import { createEventService } from './services/eventService.js';
+import { createSeatService } from './services/seatService.js';
+import { createWaitlistService } from './services/waitlistService.js';
+import { startMaintenanceJob } from './jobs/maintenance.js';
+import { systemClock } from './lib/clock.js';
 import { AUTH_SECRET, DATABASE_PATH, PORT } from './config.js';
 import { createAuthService } from './services/authService.js';
 
@@ -16,21 +20,43 @@ import { createAuthService } from './services/authService.js';
 export function createTicketingServer({
   repository = createSqliteRepository(),
   paymentGateway = createMockPaymentGateway(),
+  now = systemClock,
   // The secret that signs login tokens. Tests pass their own.
   authSecret = AUTH_SECRET ?? randomBytes(32).toString('hex'),
 } = {}) {
   const eventService = createEventService({ repository });
-  const bookingService = createBookingService({ repository, paymentGateway });
-  const authService = createAuthService({ repository, authSecret });
-  const router = registerApiRoutes(new Router(), { eventService, bookingService, authService, authSecret });
+  const waitlistService = createWaitlistService({ repository, now });
+  const seatService = createSeatService({
+    repository,
+    onSeatsFreed: (tierId) => waitlistService.offerNext(tierId),
+  });
+  const bookingService = createBookingService({ repository, paymentGateway, seatService, now });
+  const authService = createAuthService({ repository, authSecret, now });
+  const router = registerApiRoutes(new Router(), {
+    eventService,
+    bookingService,
+    authService,
+    waitlistService,
+    authSecret,
+    now,
+  });
   return createAppServer({ router });
 }
 
 // The real server keeps its data in a SQLite file, so it survives a restart.
 export function startServer(port = PORT, databasePath = DATABASE_PATH) {
   const repository = createSqliteRepository({ path: databasePath });
+  const waitlistService = createWaitlistService({ repository });
+  const seatService = createSeatService({
+    repository,
+    onSeatsFreed: (tierId) => waitlistService.offerNext(tierId),
+  });
+  const stopMaintenance = startMaintenanceJob({ repository, seatService, waitlistService });
   const server = createTicketingServer({ repository });
-  server.on('close', () => repository.close());
+  server.on('close', () => {
+    stopMaintenance();
+    repository.close();
+  });
   server.listen(port, () => {
     console.log(`Event ticketing server listening on port ${port}`);
     console.log(`Data is stored in ${databasePath}`);

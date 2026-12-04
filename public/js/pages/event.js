@@ -55,6 +55,29 @@ function tierRow(event, tier) {
     button,
   ]);
 
+  const waitlistStatus = el('p', { class: 'meta', text: '' });
+  const waitlistBtn = soldOut
+    ? el('button', {
+        type: 'button',
+        text: 'Join waitlist',
+        onclick: async () => {
+          message.textContent = '';
+          waitlistBtn.disabled = true;
+          try {
+            await api.joinWaitlist({ tierId: tier.id, quantity: 1 });
+            waitlistStatus.textContent = 'You are on the waitlist. Check My tickets for offers.';
+          } catch (error) {
+            if (error.code === 'UNAUTHENTICATED' || !getUser()) {
+              message.replaceChildren('Please ', el('a', { href: '/login.html', text: 'log in as an attendee' }), ' to join the waitlist.');
+            } else {
+              message.textContent = error.message;
+            }
+            waitlistBtn.disabled = false;
+          }
+        },
+      })
+    : null;
+
   form.addEventListener('submit', async (submitEvent) => {
     submitEvent.preventDefault();
     const quantity = Number(input.value);
@@ -95,6 +118,8 @@ function tierRow(event, tier) {
         : el('p', { class: 'meta', text: `${tier.seatsLeft} seats left` }),
     ]),
     form,
+    waitlistBtn,
+    waitlistStatus,
     message,
   ]);
 }

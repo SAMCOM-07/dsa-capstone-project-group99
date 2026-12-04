@@ -58,3 +58,10 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What came back:** Added `public/js/session.js`, replaced mock data in `public/js/api.js` with `fetch` + `Authorization: Bearer <token>`, added `login.html`, `tickets.html`, `organizer.html` and their page scripts, and updated `index.html`, `event.html`, `home.js`, `event.js`, and `styles.css`.
 - **What was wrong (or "nothing"):** `home.js` originally expected `event.tiers` (from mock data) instead of `minPriceCents` and `seatsLeft` returned by `GET /api/events`, and `event.js` expected `booking.holdUntil` which `POST /api/bookings` does not return; updated both to match the real API shapes and added a clearer empty-state message in `home.js` when no filters are active.
 
+## Build 8
+
+### Prompt 1: Build 8 prompt (docs/build-8.md)
+- **What I asked:** Implement `src/lib/clock.js`, `src/domain/refundPolicy.js`, `mockPaymentGateway.refund()`, CAS-safe booking cancellation/refunds, `seatService.js`, `waitlistService.js`, `src/jobs/maintenance.js`, HTTP routes/OpenAPI, frontend waitlist/refund-preview UI, and unit/integration tests for S09–S12.
+- **What came back:** Added the controllable clock, refund policy (`100%` >= 7d, `50%` >= 2d, `0%` < 2d, `EVENT_STARTED`), `waitlist_entries` table and repository CAS methods, `seatService`, `waitlistService`, `maintenance.js`, API routes + OpenAPI, UI updates in `event.js` and `tickets.js`, and tests in `refundPolicy.test.js`, `waitlist.test.js`, and `maintenance.test.js`.
+- **What was wrong (or "nothing"):** An existing Build 4 test in `test/api.test.js` expected cancelling a paid booking to fail with `409 INVALID_STATE` ("for now"), and failed with `200` once paid refunds were enabled; updated it to verify paid cancellation + double-cancel rejection (`409 INVALID_TRANSITION`). Also noted `test/api.test.js` uses a fixed `2026-12-05` event date, so the refund status depends on the current date (`refunded` vs `cancelled` at 0%). All 204/204 tests pass.
+
