@@ -65,3 +65,10 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What came back:** Added the controllable clock, refund policy (`100%` >= 7d, `50%` >= 2d, `0%` < 2d, `EVENT_STARTED`), `waitlist_entries` table and repository CAS methods, `seatService`, `waitlistService`, `maintenance.js`, API routes + OpenAPI, UI updates in `event.js` and `tickets.js`, and tests in `refundPolicy.test.js`, `waitlist.test.js`, and `maintenance.test.js`.
 - **What was wrong (or "nothing"):** An existing Build 4 test in `test/api.test.js` expected cancelling a paid booking to fail with `409 INVALID_STATE` ("for now"), and failed with `200` once paid refunds were enabled; updated it to verify paid cancellation + double-cancel rejection (`409 INVALID_TRANSITION`). Also noted `test/api.test.js` uses a fixed `2026-12-05` event date, so the refund status depends on the current date (`refunded` vs `cancelled` at 0%). All 204/204 tests pass.
 
+## Build 9
+
+### Prompt 1: Build 9 prompt (docs/build-9.md)
+- **What I asked:** Implement HMAC-signed QR ticket tokens (`src/lib/ticketToken.js` with separate `TICKET_SECRET`), `public/js/qr.js`, QR display on `tickets.html`, atomic `checkinService.js` + `POST /api/checkin` + `public/checkin.html`, `securityHeaders.js`, `rateLimit.js`, `.github/workflows/ci.yml`, `docs/security-checklist.md`, `.env.example`, and tests.
+- **What came back:** Added signed `{ ref, iat }` ticket tokens, SVG QR rendering in `tickets.js`, atomic CAS check-in (`WHERE reference = ? AND status = 'paid'`), CSP/security headers, per-IP rate limiting on login and check-in, GitHub Actions CI, security docs, and `checkin.test.js` + `security.test.js` (211/211 tests passing).
+- **What was wrong (or "nothing"):** `public/js/session.js` still had relative `./tickets.html` and `./organizer.html` paths that broke the `staff` nav edit until aligned to `/tickets.html`, `/organizer.html`, and `/checkin.html`; also updated `login.js` so `staff` accounts redirect to `/checkin.html`.
+

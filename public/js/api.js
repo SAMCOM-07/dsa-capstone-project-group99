@@ -116,3 +116,7 @@ export async function listMyWaitlist() {
 export async function acceptWaitlistOffer(entryId) {
   return request(`/api/waitlist/${encodeURIComponent(entryId)}/accept`, { method: 'POST' });
 }
+
+export async function checkIn({ token, eventId } = {}) {
+  return request('/api/checkin', { method: 'POST', body: { token, ...(eventId ? { eventId } : {}) } });
+}

@@ -14,6 +14,8 @@ function afterAuth(result) {
     location.href = '/organizer.html';
   } else if (result.user.role === 'attendee') {
     location.href = '/tickets.html';
+  } else if (result.user.role === 'staff') {
+    location.href = '/checkin.html';
   } else {
     location.href = '/';
   }

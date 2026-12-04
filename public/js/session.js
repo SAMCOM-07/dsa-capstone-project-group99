@@ -39,8 +39,9 @@ export function renderNav(navEl) {
   };
 
   addLink('/', 'Events');
-  if (user?.role === 'attendee') addLink('./tickets.html', 'My tickets');
-  if (user?.role === 'organizer') addLink('./organizer.html', 'Organizer');
+  if (user?.role === 'attendee') addLink('/tickets.html', 'My tickets');
+  if (user?.role === 'organizer') addLink('/organizer.html', 'Organizer');
+  if (user?.role === 'staff') addLink('/checkin.html', 'Check-in');
   addLink('/docs', 'API docs');
 
   if (user) {

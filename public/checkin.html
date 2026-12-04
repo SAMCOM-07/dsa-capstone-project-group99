@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Door Check-in | Event Ticketing</title>
+    <link rel="stylesheet" href="./css/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Event Ticketing</a>
+      <nav id="site-nav" class="site-nav" aria-label="Primary"></nav>
+    </header>
+    <main>
+      <h1>Door check-in</h1>
+      <p id="status" role="status" class="status"></p>
+      <section id="checkin-section" class="panel" hidden>
+        <form id="checkin-form" class="stack-form">
+          <div class="field">
+            <label for="event-select">Event (optional check)</label>
+            <select id="event-select" name="eventId">
+              <option value="">Any published event</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ticket-token">QR ticket code</label>
+            <input id="ticket-token" name="token" type="text" required placeholder="Paste scanned QR token">
+          </div>
+          <button type="submit" class="primary">Scan / Admit</button>
+        </form>
+        <p id="result" role="status" class="status"></p>
+        <p id="error" role="alert" class="error"></p>
+      </section>
+    </main>
+    <script type="module" src="./js/pages/checkin.js"></script>
+  </body>
+</html>

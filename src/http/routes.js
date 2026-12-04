@@ -6,6 +6,7 @@
 
 import { createGuards } from './guards.js';
 import { openApiDocument } from './openapi.js';
+import { createRateLimiter } from '../lib/rateLimit.js';
 
 // Query strings are always text. Turn the number and flag fields into real
 // types, and let the domain rules decide whether they are valid.
@@ -26,15 +27,28 @@ function searchCriteria(query) {
 
 export function registerApiRoutes(
   router,
-  { eventService, bookingService, authService, waitlistService, authSecret, now },
+  {
+    eventService,
+    bookingService,
+    authService,
+    waitlistService,
+    checkinService,
+    rateLimit = createRateLimiter({ maxRequests: 60, windowMs: 60_000 }),
+    authSecret,
+    now,
+  },
 ) {
   const { optionalUser, requireUser, requireRole } = createGuards({ authSecret, now });
+  const clientIp = (request) => request.socket?.remoteAddress || 'unknown';
 
   router.get('/openapi.json', () => ({ status: 200, body: openApiDocument }));
 
   // --- Accounts: anyone can reach these two ---
   router.post('/api/auth/signup', async ({ body }) => ({ status: 201, body: await authService.signup(body) }));
-  router.post('/api/auth/login', async ({ body }) => ({ status: 200, body: await authService.login(body) }));
+  router.post('/api/auth/login', async ({ request, body }) => {
+    rateLimit(`login:${clientIp(request)}`);
+    return { status: 200, body: await authService.login(body) };
+  });
   router.get('/api/auth/me', async ({ request }) => ({
     status: 200,
     body: await authService.me(requireUser(request).id),
@@ -126,6 +140,15 @@ export function registerApiRoutes(
     status: 200,
     body: await waitlistService.acceptOffer(requireRole(request, 'attendee').id, params.id),
   }));
+
+  // --- Check-in: staff only ---
+  router.post('/api/checkin', async ({ request, body }) => {
+    rateLimit(`checkin:${clientIp(request)}`);
+    return {
+      status: 200,
+      body: await checkinService.checkIn(requireRole(request, 'staff').id, body),
+    };
+  });
 
   return router;
 }
